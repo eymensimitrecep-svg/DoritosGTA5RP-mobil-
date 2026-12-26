@@ -1,10 +1,12 @@
-
-name: Build Android APK
+name: Android APK Oluştur
 
 on:
   push:
-    branches: [main, master]
+    branches: ["**"]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -12,16 +14,16 @@ jobs:
 
     steps:
       - name: Kaynak kodu al
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Java kur
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Python kur
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -38,12 +40,45 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.34
 
-      - name: APK derle
-        run: buildozer -v android debug
+      - name: Buildozer ayarını hazırla ve APK derle
+        run: |
+          if [ ! -f buildozer.spec ]; then
+            if [ ! -f main.py ]; then
+              echo "::error::Depo kökünde buildozer.spec ve main.py bulunamadı."
+              echo "Depodaki dosyalar:"
+              find . -maxdepth 3 -type f | sort | head -200
+              exit 1
+            fi
+
+            cat > buildozer.spec <<'EOF'
+          [app]
+          title = Doritos GTA5RP Mobile
+          package.name = doritosgta5rp
+          package.domain = org.eymensimitrecepsvg
+          source.dir = .
+          source.include_exts = py,png,jpg,kv,atlas,json,ttf,otf,txt
+          version = 0.1
+          requirements = python3,kivy
+          orientation = portrait
+          fullscreen = 0
+          android.permissions = INTERNET
+          android.minapi = 21
+          android.archs = arm64-v8a
+
+          [buildozer]
+          log_level = 2
+          warn_on_root = 1
+          EOF
+          fi
+
+          echo "Kullanılan ayar dosyası:"
+          ls -l buildozer.spec
+          buildozer -v android debug
 
       - name: APK dosyasını yükle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-debug-apk
           path: bin/*.apk
           if-no-files-found: error
+
