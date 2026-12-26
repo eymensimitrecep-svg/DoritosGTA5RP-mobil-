@@ -1,0 +1,17 @@
+[app]
+title = Doritos GTA 5 RP
+package.name = doritosgta5rp
+package.domain = org.doritos
+
+source.dir = .
+source.include_exts = py,kv,png,jpg,jpeg,mp3,wav,ogg,json,ttf,atlas
+
+version = 1.0
+requirements = python3,kivy
+
+orientation = landscape
+fullscreen = 1
+
+[buildozer]
+log_level = 2
+warn_on_root = 1
