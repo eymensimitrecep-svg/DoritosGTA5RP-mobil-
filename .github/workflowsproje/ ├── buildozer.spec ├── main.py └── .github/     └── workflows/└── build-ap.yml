@@ -3,7 +3,7 @@ name: Android APK Oluştur
 on:
   push:
     branches:
-      - "**"
+      - main
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-22.04
-
     steps:
       - name: Kaynak kodu al
         uses: actions/checkout@v7
@@ -36,7 +35,7 @@ jobs:
       - name: Buildozer kur
         run: |
           python -m pip install --upgrade pip
-          pip install buildozer cython==0.29.34
+          python -m pip install buildozer cython==0.29.34
 
       - name: Uygulamayı hazırla ve APK derle
         run: |
@@ -50,7 +49,12 @@ jobs:
           fi
 
           if [ ! -f main.py ]; then
-            echo "::error::main.py veya DoritosGTA5RP.py bulunamadı."
+            echo "::error::DoritosGTA5RP.py veya main.py bulunamadı."
+            exit 1
+          fi
+
+          if grep -q "from botlar import" main.py && [ ! -f botlar.py ]; then
+            echo "::error::Kod botlar.py modülünü istiyor ama dosya depoda yok."
             exit 1
           fi
 
@@ -62,6 +66,7 @@ jobs:
           name: android-debug-apk
           path: bin/*.apk
           if-no-files-found: error
+
 
 
 
